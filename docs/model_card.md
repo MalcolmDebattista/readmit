@@ -57,12 +57,19 @@ The notebook's LightGBM model, "at discharge" feature set (16 inputs held by the
 
 Every score is stored with its registry version (`readmit/1`).
 
-- **Alert threshold:** **YOUR CALL**
-- **Retraining trigger:** **YOUR CALL**
+- **Alert threshold:** on two signals: score PSI as the early warning (seen at once), and precision at capacity as
+  the confirmation (seen 30+ days later, when outcomes arrive). Not on input PSI: medical specialty and discharge
+  disposition stayed above 0.25 in every period while precision held, so it would alarm all the time and say
+  nothing useful. Thresholds: score PSI above **0.10** (the highest seen so far is 0.06); precision at capacity below **0.15** on new patients only, the same rule as the release gate, so the alert
+  means "this model would no longer pass the gate".
+- **Retraining trigger:** a fixed schedule: every quarter, on outcomes that have matured (30 days plus coding). A
+  retrained model must still pass the gate before release. An alert between quarters is investigated first, with the
+  current model kept running meanwhile.
 
 ## Rollback
 
 - `make champion V=2`: moves the `champion` alias and restarts the API. Measured: serving `readmit/2` 23 s later,
   no rebuild.
-- **Who may move the alias:** **YOUR CALL**
+- **Who may move the alias:** in an emergency, the engineer on call may roll back, but only to a version that already
+  passed the gate. Releasing a new version needs two people: one moves the alias, a second approves it.
 - **Afterwards:** check that `/ready` and the newest `risk_scores` rows show the new version.
