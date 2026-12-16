@@ -1,0 +1,37 @@
+# readmit's three competency questions (task 1, decided 8 Dec 2026), written as tests.
+# `make kg-check` runs each SPARQL query against the built knowledge store and compares the answer with `expected`.
+# The expected answers were worked out from the data first and re-checked a second way
+# (docs/knowledge/competency-questions-draft.md).
+#
+# kind:
+#   sparql       the SPARQL answer alone is compared with `expected`
+#   sparql+data  SPARQL picks the codes; the eligible discharges carrying any of them (in any diagnosis position)
+#                are then counted in the data, with their 30-day readmission rate
+
+questions:
+  - id: CQ-A
+    own: true
+    question: >-
+      How many eligible discharges carry a diabetes code with a renal complication in any of the three diagnosis
+      positions, and how often are they readmitted within 30 days?
+    kind: sparql+data
+    sparql: |
+      SELECT ?code WHERE { ?c a rd:DiabetesCode ; rd:notation ?code ; rd:complication "renal" }
+    expected:
+      discharges: 1798
+      readmitted_pct: 17.4
+
+  - id: CQ-B
+    question: Which diabetes codes record a renal complication?
+    kind: sparql
+    sparql: |
+      SELECT ?code WHERE { ?c a rd:DiabetesCode ; rd:notation ?code ; rd:complication "renal" }
+    expected: ["250.40", "250.41", "250.42", "250.43"]
+
+  - id: CQ-C
+    question: Which medication columns are sulfonylureas (combinations included)?
+    kind: sparql
+    sparql: |
+      SELECT ?med WHERE { ?m a rd:Medication ; rdfs:label ?med ; rd:memberOf <https://ari3217.example/readmit#class/sulfonylurea> }
+    expected: [acetohexamide, chlorpropamide, glimepiride, glimepiride-pioglitazone, glipizide, glipizide-metformin,
+               glyburide, glyburide-metformin, tolazamide, tolbutamide]

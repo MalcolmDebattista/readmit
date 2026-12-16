@@ -6,7 +6,7 @@ GIT_SHA := $(shell git rev-parse --short HEAD 2>/dev/null || echo nogit)
 SOURCE ?=
 LABELS := $(if $(SOURCE),--label org.opencontainers.image.source=$(SOURCE))
 
-.PHONY: install fetch check-data train lint test test-model gate build publish up down load version ci register champion drift
+.PHONY: install fetch check-data kg-build kg-check train lint test test-model gate build publish up down load version ci register champion drift
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -18,6 +18,14 @@ fetch:
 
 check-data:
 	readmit-check-data
+
+# Diary Entry 3, task 3: the knowledge layer as a release (knowledge/release.yaml, version of its own)
+kg-build:
+	readmit-kg build
+
+# Rebuild twice, compare with the release's fingerprint, SHACL, and the competency questions in SPARQL
+kg-check:
+	readmit-kg check
 
 # Session 06: train and record the run in MLflow (TRAIN_START_Q=0.35 for a later window; SPLIT=random to compare)
 TRAIN_START_Q ?=
@@ -60,9 +68,9 @@ publish:
 	docker push $(IMAGE):$(VERSION)
 	docker push $(IMAGE):$(VERSION)-$(GIT_SHA)
 
-# The whole check, as GitHub runs it (Session 05): lint, tests, data validation, the gate, then the tests that need
+# The whole check, as GitHub runs it (Session 05): lint, tests, data validation, the knowledge release, the gate, then the tests that need
 # the judged model, and the image. make stops at the first step that fails.
-ci: fetch lint test check-data gate test-model build
+ci: fetch lint test check-data kg-check gate test-model build
 
 up:
 	APP_VERSION=$(VERSION) docker compose up -d --build

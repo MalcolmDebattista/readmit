@@ -82,6 +82,18 @@ and the holdout fingerprint, fails below precision at capacity 0.15) → model t
 - Gate decision: `docs/decisions/0002-gate-metric.md`. Model card: `docs/model_card.md`.
 - Measured evidence (splits, MLflow runs, registry, rollback, drift): `evidence/Entry2-evidence.md`, `evidence/entry2/`.
 
+## Knowledge layer (Diary Entry 3)
+
+The knowledge base (ICD-9 chapters, Strack groups, diabetes complications, medication classes) is released on its own,
+as ADR 0003 decided (option 3).
+
+- `src/readmit/kg.py` builds it from the raw data; `knowledge/release.yaml` holds its version (1.0), the data's
+  SHA-256 and the store's fingerprint (SHA-256 of the sorted N-Triples).
+- `knowledge/competency_questions.yaml`: the three competency questions as SPARQL, with their expected answers.
+- `make kg-build` writes `knowledge/build/readmit-kb.nt` (ignored by git). `make kg-check` rebuilds twice, compares
+  with the release, runs SHACL and the questions; it is part of `make ci`.
+- Releases are git tags `kb-v<version>` whose message records the fingerprint.
+
 ## Data
 
 The data is not in this repository. `readmit-fetch` downloads it from the UCI Machine Learning Repository
