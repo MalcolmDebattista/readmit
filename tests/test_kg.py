@@ -3,7 +3,10 @@ import pytest
 from rdflib import Literal
 
 from readmit.kb import RD
-from readmit.kg import QUESTIONS, RELEASE, answer, build_store, check, fingerprint, load_discharges, read_yaml, same
+from rdflib import RDFS
+
+from readmit.kg import (QUESTIONS, RELEASE, answer, build_store, check, fingerprint, load_discharges, read_yaml,
+                       release_violations, same)
 
 from conftest import RAW
 
@@ -57,3 +60,26 @@ def test_wrong_complication_is_caught(setup):
 def test_version_bump_changes_fingerprint(setup):
     df, release, _ = setup
     assert fingerprint(build_store(df, "1.0")) != fingerprint(build_store(df, "1.1"))
+
+
+def test_every_group_and_class_has_one_name(setup):
+    df, release, _ = setup
+    assert release_violations(build_store(df, release["version"])) == {}
+
+
+def test_a_group_without_a_name_is_caught(setup):
+    """The fault of the first 1.1 commit (ce810ca): only Strack's groups were named, not diabetes and other."""
+    df, release, questions = setup
+    g = build_store(df, release["version"])
+    g.remove((RD["group/diabetes"], RDFS.label, None))
+    g.remove((RD["group/other"], RDFS.label, None))
+    assert release_violations(g) == {"analytic group has no single readable name": 2}
+    assert "SHACL: 2 x analytic group has no single readable name" in check(g, df, release, questions,
+                                                                             release["data_sha256"])
+
+
+def test_a_class_with_two_names_is_caught(setup):
+    df, release, _ = setup
+    g = build_store(df, release["version"])
+    g.add((RD["class/insulin"], RDFS.label, Literal("insulins")))
+    assert release_violations(g) == {"medication class has no single readable name": 1}

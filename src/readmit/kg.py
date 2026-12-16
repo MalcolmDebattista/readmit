@@ -62,7 +62,8 @@ def load_discharges(raw: Path, target: str = "<30") -> pd.DataFrame:
 # Release 1.1: readable names for the call script (the notebook gives groups and classes none)
 GROUP_NAME = {"circulatory": "circulatory system", "respiratory": "respiratory system",
               "digestive": "digestive system", "injury": "injury and poisoning", "musculoskeletal": "musculoskeletal system",
-              "genitourinary": "genitourinary system", "neoplasms": "cancer and other neoplasms"}
+              "genitourinary": "genitourinary system", "neoplasms": "cancer and other neoplasms",
+              "diabetes": "diabetes", "other": "other conditions"}
 CLASS_NAME = {"biguanide": "biguanide (metformin)", "meglitinide": "meglitinide", "sulfonylurea": "sulfonylurea",
               "thiazolidinedione": "thiazolidinedione (glitazone)",
               "alpha_glucosidase_inhibitor": "alpha-glucosidase inhibitor", "insulin": "insulin"}
@@ -71,7 +72,8 @@ CLASS_NAME = {"biguanide": "biguanide (metformin)", "meglitinide": "meglitinide"
 def build_store(df: pd.DataFrame, version: str) -> Graph:
     """The knowledge base for every code in the data (as training builds it), stamped with the release version."""
     g = build_kb(all_codes(df))
-    for name in [s[0] for s in STRACK]:
+    # every group the knowledge base holds: Strack's seven, plus diabetes and other, which kb.py adds separately
+    for name in [s[0] for s in STRACK] + ["diabetes", "other"]:
         g.add((RD[f"group/{name}"], RDFS.label, Literal(GROUP_NAME[name])))
     for cl, name in CLASS_NAME.items():
         g.add((RD[f"class/{cl}"], RDFS.label, Literal(name)))

@@ -6,5 +6,5 @@ version: "1.1"
 # the raw file the codes come from (diabetic_data.csv)
 data_sha256: 0689e7ec031237dc63031b938805c48377748761a3b26acab621567afa24df97
 # SHA-256 of the store's triples, sorted N-Triples (readmit.kg.fingerprint)
-store_sha256: 5b8a5ed3882b358a000013172c1f404e98ecbe4ca9172ed02f551d98c9fcfc34
-triples: 5718
+store_sha256: f1b5f3bee2a64cb65ffd1afb33ba8ac4fd4f60aa2b343d20a94661c2f42f5ce6
+triples: 5720
