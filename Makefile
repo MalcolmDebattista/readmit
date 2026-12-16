@@ -6,7 +6,7 @@ GIT_SHA := $(shell git rev-parse --short HEAD 2>/dev/null || echo nogit)
 SOURCE ?=
 LABELS := $(if $(SOURCE),--label org.opencontainers.image.source=$(SOURCE))
 
-.PHONY: install fetch check-data kg-build kg-check train lint test test-model gate build publish up down load version ci register champion drift
+.PHONY: install fetch check-data kg-build kg-check kg-contribution train lint test test-model gate build publish up down load version ci register champion drift
 
 install:
 	python3 -m pip install -r requirements.txt
@@ -26,6 +26,10 @@ kg-build:
 # Rebuild twice, compare with the release's fingerprint, SHACL, and the competency questions in SPARQL
 kg-check:
 	readmit-kg check
+
+# Diary Entry 3, task 5: baseline vs knowledge-informed on the frozen holdout, one MLflow run each
+kg-contribution:
+	readmit-contribution
 
 # Session 06: train and record the run in MLflow (TRAIN_START_Q=0.35 for a later window; SPLIT=random to compare)
 TRAIN_START_Q ?=
