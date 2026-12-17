@@ -70,3 +70,13 @@ for now.
   codes stops. A crosswalk is added as a new knowledge release, and scoring then resumes.
 - **What would reopen this decision:** a later ablation showing that the knowledge base clearly helps the model
   (its interval above zero). That would make the case for option 4.
+
+## Review, 17 December 2026 (knowledge 1.1, commit b6c8be6)
+
+- **At discharge:** no proven gain. AUPRC 0.153 → 0.153 (difference −0.004 to +0.005); precision at capacity
+  0.165 → 0.171 (−0.003 to +0.017). Both intervals include zero.
+- **After coding:** the knowledge clearly helps AUPRC, 0.145 → 0.164 (+0.007 to +0.033). But coding is finished after
+  discharge, so the call list cannot use it, and precision at capacity (the gate's metric) shows no difference
+  (−0.019 to +0.019).
+- **Decision:** unchanged. This only partly meets the trigger above, so it is recorded as the strongest sign so far.
+  It would change if the at-discharge interval moved above zero on a later time window.
