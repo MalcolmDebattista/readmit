@@ -66,6 +66,15 @@ Every score is stored with its registry version (`readmit/1`).
   retrained model must still pass the gate before release. An alert between quarters is investigated first, with the
   current model kept running meanwhile.
 
+## Fairness (added after the peer review)
+
+- **The gap:** missed readmissions 79.1 % for men, 73.3 % for women (5.8 points).
+- **Who reviews it:** the discharge-nurse team's clinical lead.
+- **How often:** every quarter, with the retraining, on matured outcomes.
+- **Trigger:** a gap above 10 percentage points.
+- **Action:** retrain; the new version must pass the gate and not widen the gap. Until then, nurses are told the
+  list misses men more often.
+
 ## Rollback
 
 - `make champion V=2`: moves the `champion` alias and restarts the API. Measured: serving `readmit/2` 23 s later,
