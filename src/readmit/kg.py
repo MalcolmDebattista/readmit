@@ -15,13 +15,14 @@ import sys
 from pathlib import Path
 
 import pandas as pd
+import pyshacl
 import yaml
-from rdflib import OWL, RDFS, Graph, Literal
+from rdflib import OWL, RDF, RDFS, Graph, Literal, URIRef
 from rdflib.namespace import SKOS
 
 from readmit.config import load_config, raw_dir, setup_logging
 from readmit.data import code_tables, read_id_tables, read_raw_csv
-from readmit.kb import RD, add_codes, all_codes, build_kb, shacl_violations
+from readmit.kb import RD, STRACK, add_codes, all_codes, build_kb, shacl_violations
 
 logger = logging.getLogger(__name__)
 
@@ -29,6 +30,8 @@ KNOWLEDGE = Path("knowledge")
 RELEASE = KNOWLEDGE / "release.yaml"
 QUESTIONS = KNOWLEDGE / "competency_questions.yaml"
 STORE = KNOWLEDGE / "build" / "readmit-kb.nt"
+SHAPES = KNOWLEDGE / "shapes.ttl"
+SH = "http://www.w3.org/ns/shacl#"
 # SHACL messages that are known and accepted in this release: two medication columns have no class we can place
 # with confidence (examide, citoglipton). Every other violation fails the check.
 ACCEPTED = {"medication has no therapeutic class": 2}
@@ -56,9 +59,24 @@ def load_discharges(raw: Path, target: str = "<30") -> pd.DataFrame:
     return df
 
 
+# Release 1.1: readable names for the call script (the notebook gives groups and classes none)
+GROUP_NAME = {"circulatory": "circulatory system", "respiratory": "respiratory system",
+              "digestive": "digestive system", "injury": "injury and poisoning", "musculoskeletal": "musculoskeletal system",
+              "genitourinary": "genitourinary system", "neoplasms": "cancer and other neoplasms",
+              "diabetes": "diabetes", "other": "other conditions"}
+CLASS_NAME = {"biguanide": "biguanide (metformin)", "meglitinide": "meglitinide", "sulfonylurea": "sulfonylurea",
+              "thiazolidinedione": "thiazolidinedione (glitazone)",
+              "alpha_glucosidase_inhibitor": "alpha-glucosidase inhibitor", "insulin": "insulin"}
+
+
 def build_store(df: pd.DataFrame, version: str) -> Graph:
     """The knowledge base for every code in the data (as training builds it), stamped with the release version."""
     g = build_kb(all_codes(df))
+    # every group the knowledge base holds: Strack's seven, plus diabetes and other, which kb.py adds separately
+    for name in [s[0] for s in STRACK] + ["diabetes", "other"]:
+        g.add((RD[f"group/{name}"], RDFS.label, Literal(GROUP_NAME[name])))
+    for cl, name in CLASS_NAME.items():
+        g.add((RD[f"class/{cl}"], RDFS.label, Literal(name)))
     g.add((RD.knowledge, OWL.versionInfo, Literal(version)))
     g.add((RD.knowledge, RDFS.label, Literal("readmit knowledge layer")))
     return g
@@ -91,6 +109,16 @@ def same(got, expected) -> bool:
     return got == expected
 
 
+def release_violations(g: Graph, shapes: Path = SHAPES) -> dict:
+    """The release's own shapes (knowledge/shapes.ttl): message -> number of violations."""
+    _, report, _ = pyshacl.validate(g, shacl_graph=Graph().parse(shapes, format="turtle"))
+    counts = {}
+    for result in report.subjects(RDF.type, URIRef(SH + "ValidationResult")):
+        msg = str(report.value(result, URIRef(SH + "resultMessage")))
+        counts[msg] = counts.get(msg, 0) + 1
+    return counts
+
+
 def check(g: Graph, df: pd.DataFrame, release: dict, questions: list, data_sha: str) -> list:
     """Every reason the store is not release `release['version']`; an empty list means it is."""
     problems = []
@@ -103,7 +131,9 @@ def check(g: Graph, df: pd.DataFrame, release: dict, questions: list, data_sha: 
                         f"{RELEASE} and record the new fingerprint.")
     if len(g) != release["triples"]:
         problems.append(f"{len(g)} triples, release records {release['triples']}")
-    violations = shacl_violations(g)
+    violations = shacl_violations(g).to_dict()
+    for msg, n in release_violations(g).items():
+        violations[msg] = violations.get(msg, 0) + n
     for msg, n in violations.items():
         if ACCEPTED.get(msg) != n:
             problems.append(f"SHACL: {n} x {msg}")

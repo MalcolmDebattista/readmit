@@ -36,6 +36,7 @@ readmit-gate = "readmit.gate:main"
 readmit-registry = "readmit.registry:main"
 readmit-drift = "readmit.drift:main"
 readmit-kg = "readmit.kg:main"
+readmit-contribution = "readmit.contribution:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

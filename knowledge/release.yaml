@@ -2,9 +2,9 @@
 # `make kg-check` rebuilds the store from the raw data and fails unless it matches this release exactly.
 # A deliberate change to the knowledge: bump `version`, run `readmit-kg build`, record the new numbers here,
 # and tag the commit kb-v<version> with the fingerprint in the tag message.
-version: "1.0"
+version: "1.1"
 # the raw file the codes come from (diabetic_data.csv)
 data_sha256: 0689e7ec031237dc63031b938805c48377748761a3b26acab621567afa24df97
 # SHA-256 of the store's triples, sorted N-Triples (readmit.kg.fingerprint)
-store_sha256: 090445722f5484932f68613b0a8b09a2441ad3b0fa1b230c33049f1282ad2c54
-triples: 5705
+store_sha256: f1b5f3bee2a64cb65ffd1afb33ba8ac4fd4f60aa2b343d20a94661c2f42f5ce6
+triples: 5720

@@ -87,12 +87,23 @@ and the holdout fingerprint, fails below precision at capacity 0.15) → model t
 The knowledge base (ICD-9 chapters, Strack groups, diabetes complications, medication classes) is released on its own,
 as ADR 0003 decided (option 3).
 
-- `src/readmit/kg.py` builds it from the raw data; `knowledge/release.yaml` holds its version (1.0), the data's
+- `src/readmit/kg.py` builds it from the raw data; `knowledge/release.yaml` holds its version, the data's
   SHA-256 and the store's fingerprint (SHA-256 of the sorted N-Triples).
 - `knowledge/competency_questions.yaml`: the three competency questions as SPARQL, with their expected answers.
 - `make kg-build` writes `knowledge/build/readmit-kb.nt` (ignored by git). `make kg-check` rebuilds twice, compares
   with the release, runs SHACL and the questions; it is part of `make ci`.
 - Releases are git tags `kb-v<version>` whose message records the fingerprint.
+- `knowledge/shapes.ttl`: the release's own SHACL shapes, checked next to the notebook's. From 1.1, every analytic
+  group and medication class has exactly one readable name (for the nurse's call script).
+
+| Release | Triples | Store sha256 | Change |
+|---|---|---|---|
+| 1.0 | 5,705 | `090445722f548493…` | the notebook's knowledge base, packaged |
+| 1.1 | 5,720 | `f1b5f3bee2a64cb6…` | readable names for the 9 analytic groups and 6 medication classes |
+
+**Restoring a release:** check out the tag's knowledge and code (`git checkout kb-v1.0 -- knowledge src/readmit`),
+run `make kg-check`, and compare the fingerprint it prints with the tag message. The model does not read the names,
+and there is no index or embedding built from the knowledge, so nothing else has to be rebuilt.
 
 ## Data
 

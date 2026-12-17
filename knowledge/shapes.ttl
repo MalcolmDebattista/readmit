@@ -1,0 +1,17 @@
+# The release's own shapes (Diary Entry 3, task 4), checked by `readmit-kg check` next to the notebook's shapes in
+# readmit/kb.py. Release 1.1 gives every analytic group and medication class a readable name, for the nurse's call
+# script; these shapes make sure none is left without one, or with two.
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix rd: <https://ari3217.example/readmit#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+rd:GroupNameShape a sh:NodeShape ;
+    sh:targetClass rd:AnalyticGroup ;
+    sh:property [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "analytic group has no single readable name" ] .
+
+rd:ClassNameShape a sh:NodeShape ;
+    sh:targetClass rd:MedicationClass ;
+    sh:property [ sh:path rdfs:label ; sh:datatype xsd:string ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "medication class has no single readable name" ] .
