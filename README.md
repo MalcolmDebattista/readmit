@@ -66,14 +66,14 @@ The Grafana dashboard "Readmission risk service" is provisioned automatically.
 
 ## Tests
 
-`pytest -q` runs 36 tests: the traps, input values outside the code tables (refused with 422), the model helpers, a check that the package reproduces the notebook's
+`pytest -q` runs 47 tests: the traps, input values outside the code tables (refused with 422), the model helpers, a check that the package reproduces the notebook's
 metrics, a check that serving scores equal training scores, and API tests. Tests that need the data or the trained
 model are skipped on a fresh clone until `readmit-fetch` and `readmit-train` have been run.
 
 ## Continuous integration
 
 `.github/workflows/ci.yml` runs `make ci` on a fresh GitHub machine for every push and pull request:
-fetch the data → ruff → the 36 tests → `readmit-check-data` → `readmit-gate` (trains, checks the notebook's numbers
+fetch the data → ruff → the 47 tests → `readmit-check-data` → `readmit-kg check` → `readmit-gate` (trains, checks the notebook's numbers
 and the holdout fingerprint, fails below precision at capacity 0.15) → model tests → `docker build`. If every step passes on `main`, the image is published as
 `ghcr.io/malcolmdebattista/readmit:<version>` and `:<version>-<commit>`.
 

@@ -1,12 +1,11 @@
 # Diary Entry 3: evidence (Task 26, readmission risk)
 
-This file holds the measured facts only. The reasoning and the reflection are for **you** to write. Places that need
-your judgement are marked **YOUR CALL**.
+This file holds the measured facts behind the written entry. The reasoning is in the entry and in ADR 0003.
 
 - **Measured:** 16 Dec 2026, branch `kb-1.1`, package 0.3.0. rdflib 7.6.0, pyshacl 0.40.2, MLflow 3.17.2 (server and
   Postgres in the LUbuntu VM; runs recorded from the Windows repo through an SSH tunnel).
-- **Not yet on GitHub:** the branch and the tags are local until they are pushed. The CI-run links in section 3 are
-  filled in after the push.
+- **On GitHub since 17 Dec 2026:** [pull request #1](https://github.com/MalcolmDebattista/readmit/pull/1) merged `kb-1.1` into `main` (merge `36ec5ed`); tags
+  [`kb-v1.0`](https://github.com/MalcolmDebattista/readmit/releases/tag/kb-v1.0) and [`kb-v1.1`](https://github.com/MalcolmDebattista/readmit/releases/tag/kb-v1.1).
 
 ## 1. Knowledge: the three competency questions (tasks 1 and 3)
 
@@ -35,7 +34,7 @@ Fingerprint = SHA-256 of the store's triples as sorted N-Triples. Each build is 
 | Release | Tag | Commit | Triples | Store sha256 |
 |---|---|---|---|---|
 | 1.0 | `kb-v1.0` | `5396121` | 5,705 | `090445722f5484932f68613b0a8b09a2441ad3b0fa1b230c33049f1282ad2c54` |
-| 1.1 | `kb-v1.1` (after the merge) | `ae50813` | 5,720 | `f1b5f3bee2a64cb65ffd1afb33ba8ac4fd4f60aa2b343d20a94661c2f42f5ce6` |
+| 1.1 | `kb-v1.1` (on the merge, `36ec5ed`) | `ae50813` | 5,720 | `f1b5f3bee2a64cb65ffd1afb33ba8ac4fd4f60aa2b343d20a94661c2f42f5ce6` |
 
 Both are built from the same raw file, `diabetic_data.csv`, sha256 `0689e7ec031237dc…`.
 
@@ -63,8 +62,8 @@ knowledge.
 
 | Commit | What it did | `readmit-kg check` | CI run |
 |---|---|---|---|
-| `ce810ca` | names for Strack's seven groups and the six classes; release recorded as 1.1 | **FAILED**, exit 1: `SHACL: 2 x analytic group has no single readable name` | to fill in after the push |
-| `ae50813` | also names `diabetes` and `other` (kb.py adds these two outside Strack's list) | **OK**: 5,720 triples, sha256 `f1b5f3bee2a64cb6` | to fill in after the push |
+| `ce810ca` | names for Strack's seven groups and the six classes; release recorded as 1.1 | **FAILED**, exit 1: `SHACL: 2 x analytic group has no single readable name` | [50055971660](https://github.com/MalcolmDebattista/readmit/actions/runs/50055971660), red |
+| `ae50813` | also names `diabetes` and `other` (kb.py adds these two outside Strack's list) | **OK**: 5,720 triples, sha256 `f1b5f3bee2a64cb6` | [50057898104](https://github.com/MalcolmDebattista/readmit/actions/runs/50057898104), green (ran on the branch tip, `a62dc44`) |
 
 The fault was caught by the shape, not by the fingerprint: the faulty commit recorded its own fingerprint, so only
 SHACL failed.
@@ -73,7 +72,7 @@ SHACL failed.
 - a missing group name;
 - a class with two names.
 
-**What could still pass (for your reflection):** a wrong name is still one name. For example, "insulin" labelled
+**What could still pass:** a wrong name is still one name. For example, "insulin" labelled
 "sulfonylurea" passes the shape, and only a person or a competency question would catch it. The same goes for a
 wrong drug class on a medication that has one: CQ-C catches it for sulfonylureas, but not for the other classes.
 
@@ -107,15 +106,15 @@ Knowledge minus baseline, as a 95 % patient-level bootstrap interval (1,000 resa
 - **After coding, the knowledge clearly beats the raw codes on AUPRC**, with an interval above zero. It does not on
   precision at capacity, which is the gate's metric. Coding is finished after discharge, so this pair cannot be used
   for the call list.
-- **YOUR CALL:** ADR 0003 says to reopen the decision "if a later ablation shows that the knowledge base clearly
-  helps the model".
-  - The after-coding result does show that, on AUPRC.
+- **Does this reopen ADR 0003?** Only partly, so the decision is unchanged (ADR 0003, review of 17 Dec 2026).
+  - The after-coding result does show a clear gain, on AUPRC.
   - But it uses data the call list does not have, and it is not on the gate's metric.
-  - Does that reopen the decision, or not? Say why.
+  - It is recorded as the strongest sign so far. The decision would change if the at-discharge interval moved above
+    zero on a later time window.
 - One extra run, `d2d6ef1b…`, is marked FAILED with a "superseded" tag: the Windows console could not print
   MLflow's link, so it never closed. Its numbers are the same as `2b4d1288…`.
 
-## 5. When the knowledge changes, what is rebuilt (for your reflection)
+## 5. When the knowledge changes, what is rebuilt
 
 - **Rebuilt and retested by `make kg-check`:** the store, its fingerprint (twice), both sets of shapes, and the
   three competency questions.
@@ -124,10 +123,3 @@ Knowledge minus baseline, as a 95 % patient-level bootstrap interval (1,000 resa
 - **Restored together:** the knowledge files, `src/readmit` and `release.yaml` (one `git checkout <tag>`).
 - **Not affected:** there is no index or embedding built from the knowledge. The call script (Entry 4) will read the
   names, so it will need re-recording when a release changes them.
-
-## Still to do (needs a push, then your OK on GitHub)
-
-1. Push `main` (task 3 commit) and the tag `kb-v1.0`.
-2. Push branch `kb-1.1` in two steps, so that each commit gets its own CI run: first `ce810ca` (expected red), then
-   the rest of the branch (green at its tip). Both links go in section 3.
-3. Open the pull request `kb-1.1` → `main`, merge it, then tag the merge `kb-v1.1` with the fingerprint above.
